@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<meta name="app-build" content="20261102-1425" />
+<meta name="app-build" content="20261209-0750" />
 <title>曾建民｜記帳儀表板</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -186,7 +186,16 @@
             <option value="記帳">記帳</option>
           </select>
         </div>
-        <div class="field full"><label>備註</label><input type="text" id="fNote" placeholder="可不填"></div>
+        <div class="field full">
+          <label for="fNoteQuick">備註（快捷選擇）</label>
+          <select id="fNoteQuick">
+            <option value="">請選擇快捷備註（選填）</option>
+            <option value="順心記帳">順心記帳</option>
+            <option value="文斌記帳">文斌記帳</option>
+            <option value="偉軒記帳">偉軒記帳</option>
+          </select>
+          <input type="text" id="fNote" aria-label="備註內容" placeholder="可留空，也可手動輸入或修改">
+        </div>
       </div>
       <button type="submit" class="primary-btn" id="saveRecord">儲存紀錄</button>
       <div id="detailSaveStatus" class="summary-note" style="text-align:center;min-height:18px;margin-top:8px"></div>
@@ -434,6 +443,7 @@ function safeSaveRecord(event){
     if(document.getElementById('fPickup')) document.getElementById('fPickup').value='';
     if(document.getElementById('fDropoff')) document.getElementById('fDropoff').value='';
     if(document.getElementById('fNote')) document.getElementById('fNote').value='';
+    syncNoteQuick();
     if(document.getElementById('fPayment')) document.getElementById('fPayment').value='現金';
 
     try{
@@ -934,6 +944,10 @@ function renderCar(){
 }
 function renderAll(){renderHome();renderAllRecords();renderStats();renderCar()}
 
+function syncNoteQuick(){
+  const note=$('#fNote').value.trim();
+  $('#fNoteQuick').value=['順心記帳','文斌記帳','偉軒記帳'].includes(note)?note:'';
+}
 function clearForm(restoreSavedDraft=false){
   const s=activeSession();
   const day=s?s.date:selectedBusinessDate();
@@ -947,6 +961,7 @@ function clearForm(restoreSavedDraft=false){
   $('#fPickup').value=d.pickup||'';
   $('#fDropoff').value=d.dropoff||'';
   $('#fNote').value=d.note||'';
+  syncNoteQuick();
   if(!restoreSavedDraft) clearDraft();
 }
 window.editRecord=function(id){
@@ -960,6 +975,7 @@ window.editRecord=function(id){
   $('#fPickup').value=r.pickup||'';
   $('#fDropoff').value=r.dropoff||'';
   $('#fNote').value=r.note||'';
+  syncNoteQuick();
   switchView('record');window.scrollTo({top:0,behavior:'smooth'});
 }
 </script>
@@ -1069,6 +1085,12 @@ $('#recordDatePicker').addEventListener('change',()=>{
   renderPunch();
 });
 $$('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+$('#fNoteQuick').addEventListener('change',()=>{
+  $('#fNote').value=$('#fNoteQuick').value;
+  saveDraft();
+});
+$('#fNote').addEventListener('input',syncNoteQuick);
+$('#fNote').addEventListener('change',syncNoteQuick);
 ['fRevenue','fTip','fPayment','fPickup','fDropoff','fNote'].forEach(id=>{
   const el=$('#'+id);
   if(el){
