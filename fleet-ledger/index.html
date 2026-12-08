@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-build" content="20261112-1330">
+<meta name="app-build" content="20261209-0737">
 <title>車行記帳儀表板</title>
 <style>
 :root{
@@ -139,8 +139,14 @@ td.amount{text-align:right;font-weight:800}.badge{display:inline-block;border-ra
         </select>
       </div>
       <div class="field full">
-        <label>備註</label>
-        <input type="text" id="fNote" placeholder="可不填，例如：熟客、機場接送、包車">
+        <label for="fNoteQuick">備註（快捷選擇／可手動輸入）</label>
+        <select id="fNoteQuick">
+          <option value="">請選擇快捷備註（選填）</option>
+          <option value="順心記帳">順心記帳</option>
+          <option value="文斌記帳">文斌記帳</option>
+          <option value="偉軒記帳">偉軒記帳</option>
+        </select>
+        <input type="text" id="fNote" aria-label="備註內容" placeholder="可留空，也可自行輸入或修改備註">
       </div>
     </div>
     <div class="actions">
@@ -452,6 +458,10 @@ function syncPaymentFields(){
     if(!$('#fTime').value)$('#fTime').value=nowTime();
   }
 }
+function syncNoteQuick(){
+  const note=$('#fNote').value.trim();
+  $('#fNoteQuick').value=['順心記帳','文斌記帳','偉軒記帳'].includes(note)?note:'';
+}
 function resetForm(){
   const preferred=loadPreferences();
   refreshDropdowns(preferred.driver,rememberedPlateForDriver(preferred.driver));
@@ -468,6 +478,7 @@ function resetForm(){
   $('#fCustomer').value='';
   $('#fStatus').value='未收';
   $('#fNote').value='';
+  syncNoteQuick();
   syncPaymentFields();
   setStatus('');
 }
@@ -545,6 +556,7 @@ function editRecord(id){
   $('#fCustomer').value=r.customer||'';
   $('#fStatus').value=r.status||((r.payment==='記帳')?'未收':'已收');
   $('#fNote').value=r.note||'';
+  syncNoteQuick();
   syncPaymentFields();
   setStatus('正在編輯這筆紀錄');
   window.scrollTo({top:0,behavior:'smooth'});
@@ -904,6 +916,10 @@ $('#restoreInput').addEventListener('change',e=>{
 $('#clearAllBtn').addEventListener('click',()=>{
   if(confirm('確定清除全部登記、司機／車牌選單與記憶設定？此動作無法復原。')){localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(LOOKUP_KEY);localStorage.removeItem(PREFERENCE_KEY);resetForm();render()}
 });
+$('#fNoteQuick').addEventListener('change',()=>{
+  $('#fNote').value=$('#fNoteQuick').value;
+});
+$('#fNote').addEventListener('input',syncNoteQuick);
 $('#todayText').textContent=toISO();
 resetForm();render();
 </script>
