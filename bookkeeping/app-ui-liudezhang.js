@@ -229,6 +229,7 @@ function clearForm(restoreSavedDraft=false){
   $('#fPickup').value=d.pickup||'';
   $('#fDropoff').value=d.dropoff||'';
   $('#fNote').value=d.note||'';
+  if(typeof syncNoteQuick==='function') syncNoteQuick();
   if(!restoreSavedDraft) clearDraft();
 }
 window.editRecord=function(id){
@@ -242,5 +243,6 @@ window.editRecord=function(id){
   $('#fPickup').value=r.pickup||'';
   $('#fDropoff').value=r.dropoff||'';
   $('#fNote').value=r.note||'';
+  if(typeof syncNoteQuick==='function') syncNoteQuick();
   switchView('record');window.scrollTo({top:0,behavior:'smooth'});
 }
